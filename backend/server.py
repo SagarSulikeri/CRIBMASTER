@@ -109,9 +109,13 @@ async def get_current_user(request: Request) -> Dict[str, Any]:
 
 def require_roles(*roles: str):
     async def checker(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
-        if roles and user.get("role") not in roles and user.get("role") not in ("Administrator", "SuperAdmin"):
-            raise HTTPException(status_code=403, detail="Insufficient permissions")
-        return user
+        if not roles:
+            return user
+        if user.get("role") == "SuperAdmin":
+            return user
+        if user.get("role") in roles:
+            return user
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
     return checker
 
 

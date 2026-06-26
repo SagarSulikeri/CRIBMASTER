@@ -3,75 +3,77 @@
 ## Original Problem Statement
 Build a comprehensive industrial Tool Crib system for VOLVO manufacturing operations, originally scoped from a ChatGPT discussion (https://chatgpt.com/share/6a3efdc8-f59c-83ee-bf0f-24ce715c4369) covering 10+ modules including consumables/safety/small-tool inventory, fixtures/slings/assets, monthly audits, calibration management, machine downtime tracking, expense dashboards, employee training, and more.
 
-## MVP Scope (Iteration 1 — Completed)
+## Implementation Status (as of 26 Jun 2026)
+
+### ✅ Phase 1 (MVP) — DELIVERED
+- **Authentication** (JWT custom login with rate-limiting now in Phase 2)
 - **Module 1**: Inventory Management (Consumables, Safety, Small Tools)
 - **Module 6**: Expense / Management Dashboard
 - **Master Data**: Company, Suppliers, Lines, Stations, Brands, Tool Types, Categories, Employees
-- **Authentication**: JWT-based custom login (Employee ID + Password)
-- **Transactions**: GRN (goods receipt) & Issue logs
+- **Transactions**: GRN (multi-line) & Issue logs
+
+### ✅ Phase 2 — DELIVERED
+- **🏢 Multi-Tenancy (FULL)** — Tenant model, JWT carries `tenant_id`, all collections scoped by tenant, SuperAdmin can create/switch tenants via sidebar UI, header-based override (`X-Tenant-Id`)
+- **🔔 In-App Notifications** — Bell icon with red/yellow severity badges, alert drawer showing critical/low stock + overdue/due-soon calibrations, auto-refresh every 30s, click-to-navigate
+- **Module 2**: Assets Register (Fixtures · Slings · Big Assets · Machines) — with **QR code generation** (base64 PNG embedded), calibration tracking (Valid / Due Soon / Overdue / Not Required), asset detail panel with calibration + downtime history
+- **Module 3**: Monthly Audit — Line-wise stock verification, full-screen workspace with per-item Actual vs Expected, **photo evidence upload** (camera/file → base64), Match/Variance pills, audit summary cards
+- **Module 4**: Calibration Management — Record certificates, auto-compute next-due-date based on frequency, Pass/Fail tracking
+- **Module 5**: Machine Downtime — Log incidents (Mechanical/Electrical/Tool/Material/Operator), cost impact tracking, filter by line/category, denormalized machine info
+- **Module 7**: Training Matrix — Employee-grouped courses (Safety/Technical/Quality/Compliance), auto-expire based on `valid_until`, scores
+- **Module 8**: Document Management — Upload SOPs/Drawings/Certificates/Manuals/Policies (base64, max 5MB), tags, download
+- **📊 Cost-per-Machine Card** on Dashboard (consumable cost + downtime cost per line)
+- **📥 Excel Exports** — Inventory, Purchases, Issues, Assets (openpyxl-generated XLSX)
+- **🔒 Login Rate-Limiting** — 5 failed attempts → 15-min lockout (429), reset on success
+- **🎭 Role-Based UI** — SuperAdmin sees tenant switcher + "Create New Tenant"; Administrator-only routes properly guarded server-side
+- **📱 Mobile-Friendly** — Dense tables horizontally scroll, dark theme renders crisp on small screens
 
 ## Tech Stack
-- Frontend: React 18 (.js), TailwindCSS, Recharts, Phosphor Icons, React Router
-- Backend: FastAPI, Motor (async MongoDB), PyJWT, bcrypt
-- DB: MongoDB (`volvo_toolcrib`)
-- Auth: httpOnly cookie + Bearer token fallback
+- **Frontend**: React 18, TailwindCSS, Recharts, Phosphor Icons, React Router 6
+- **Backend**: FastAPI, Motor (async MongoDB), PyJWT, bcrypt, qrcode[pil], openpyxl, reportlab
+- **DB**: MongoDB (`volvo_toolcrib`) — collections: users, tenants, items, purchases, grns, issues, assets, calibrations, audits, downtimes, trainings, documents, suppliers, lines, stations, brands, tool_types, categories, company_settings
+- **Auth**: httpOnly cookie + Bearer token fallback, JWT with `sub`, `employee_id`, `role`, `tenant_id`
 
-## User Personas
-1. **Administrator** — Full access, manages users, master data, settings
-2. **Tool Manager** — Manages inventory, issues stock, GRN
-3. **Store Keeper** — Issues stock to production
-4. **Maintenance Engineer** — Tools owner; consumes inventory
-5. **Production Supervisor** — Approves issues for production lines
-6. **Auditor** — Read-only audit access (future)
-7. **Viewer** — Read-only dashboards
-
-## Design System (Industrial Dark)
-- Background: `#0A0A0A` / surface `#121212` / border `#27272A`
-- Accent: VOLVO yellow `#FFC800`
-- Typography: Barlow (headings, uppercase), IBM Plex Sans (body), IBM Plex Mono (labels)
-- Pill-style colored status badges (Healthy / Low / Critical / Out)
-
-## What's Been Implemented (26 Jun 2026)
-- ✅ JWT auth (login, logout, /me, create user) with admin seed
-- ✅ Idempotent seeders: admin + 5 employees + 4 lines + 8 stations + 9 brands + 5 tool types + 12 categories + 5 suppliers + 12 items + 40 purchases + 60 issues
-- ✅ Inventory CRUD with auto-computed `stock_status`
-- ✅ GRN (multi-line) with unique invoice+PO constraint, increases stock, builds purchase history
-- ✅ Issue Stock with stock-decrement and line/station tracking
-- ✅ Item Details side panel — image, suppliers (aggregated last price + total qty), purchase history
-- ✅ Dashboard: 8 KPI cards, monthly trend line, category donut, top suppliers, line consumption, stock value by category, top 10 consumed items
-- ✅ Master Data: tabbed UI (Company, Suppliers, Lines, Stations, Brands, Tool Types, Categories, Employees)
-- ✅ Transactions log (GRN & Issue tables)
-- ✅ Login page with VOLVO industrial hero
+## User Personas / Roles
+1. **SuperAdmin** — Cross-tenant access, can create/delete tenants, switch context
+2. **Administrator** — Full access within tenant, manages users, master data, settings
+3. **Tool Manager** — Inventory, assets, calibration, downtime
+4. **Store Keeper** — Issues stock to production, GRN
+5. **Maintenance Engineer** — Downtime, calibration, assets
+6. **Production Supervisor** — Approves issues, views dashboards
+7. **Auditor** — Conducts monthly audits, read-only on others
+8. **Viewer** — Read-only dashboards
 
 ## Tested
-- Backend pytest suite: **24/24 pass** (auth, items, GRN duplicate detection, issue stock validation, dashboard aggregates, master data CRUD)
-- Frontend E2E: login → dashboard → inventory → details → master data → logout — **all flows working**
-- Bug fixed in test: `useEffect(refresh, [])` returning a Promise → React TypeError; patched to `useEffect(() => { refresh(); }, [])`
+- **Backend pytest: 44/44 pass** (24 Phase 1 + 20 Phase 2)
+- Covers: auth, rate-limit lockout & reset, tenants CRUD + scoping, assets + QR, calibration auto-due, audits, downtime denorm, training auto-expire, documents CRUD, notifications, dashboard new KPIs + cost-per-machine, 4 Excel exports, security (SuperAdmin-only enforcement)
+- Frontend E2E: SUPER001/ADMIN001 login → dashboard → all 9 nav routes → bell drawer → tenant switcher modal → asset table with QR codes → all flows working
 
-## Prioritized Backlog (Next Iterations)
+## Seed Data (auto on startup, idempotent)
+- 1 SuperAdmin (SUPER001), 1 Admin (ADMIN001), 5 EMPs
+- Default tenant `VOLVO`
+- 4 lines, 8 stations, 9 brands, 5 tool types, 12 categories, 5 suppliers
+- 12 inventory items, 40 purchases, 60 issues
+- 10 assets (Fixtures, Slings, Machines, Big Assets) with calibration data
+- 15 downtime events, 20 training records
 
-### P0 (next session)
-- Module 2: Fixtures / Slings / Big Assets Register (with QR codes, calibration due dates)
-- Module 3: Monthly Audit (line-by-line tool verification with checklist + photo upload)
-- Reports: PDF/Excel export of inventory + monthly spend
+## Known Limitations / Backlog
+- Rate-limit state is in-memory (move to Redis for production multi-instance)
+- `server.py` is ~1700 lines — should be split into routers/models packages
+- Tenant deletion does not cascade (orphan data invisible due to scoping)
+- Audit photos & docs are base64 (consider object storage for scale)
+- No email/SMS alerts (user chose in-app only)
+- No PDF exports (Excel only)
+- No password reset / forgot-password flow
+- No audit history versioning (each audit is a snapshot)
 
-### P1
-- Module 4: Calibration Management (frequency, due alerts, certificate upload)
-- Module 5: Machine Downtime / Maintenance log
-- Cost per Machine analytics card (line-wise machines built × cost)
-- Role-based UI (hide admin actions for Viewer/Operator)
-- Brute force lockout & rate limiting on login
+## Future Enhancements (P3)
+- Object storage (S3/Cloudinary) for QR PNGs, photos, certificates
+- Mobile native (React Native) shop-floor scanner app
+- Approval workflows for GRN/Issue
+- Auto-generated PO drafts from low-stock alerts
+- Per-tenant company branding (logo, colors)
+- Real-time WebSocket alerts
+- Analytics: predictive low-stock forecasting based on consumption velocity
 
-### P2
-- Module 7: Employee Training matrix
-- Module 8: Document Management
-- Multi-tenant (multiple plants)
-- Mobile-friendly responsive shop-floor view
-- Push notifications on critical stock
-
-## Known Limitations
-- No password reset / forgot password flow (admin-managed)
-- No email/SMS alerts on critical stock
-- Reports page deferred to next iteration
-- Server.py is monolithic (~960 lines) — split into routers when modules expand
-- GRN silently skips invalid lines instead of per-line validation errors
+## Credentials
+See `/app/memory/test_credentials.md`

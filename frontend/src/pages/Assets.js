@@ -8,7 +8,7 @@ const CAL_STATUS_STYLES = {
   Valid: "bg-green-500/15 text-green-400 border-green-500/30",
   "Due Soon": "bg-[#FFC800]/15 text-[#FFC800] border-[#FFC800]/30",
   Overdue: "bg-red-500/15 text-red-400 border-red-500/30",
-  "Not Required": "bg-zinc-700/40 text-zinc-400 border-zinc-700",
+  "Not Required": "bg-zinc-700/40 text-zinc-300 border-zinc-600",
 };
 
 export default function Assets() {
