@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api, { formatApiError } from "@/lib/api";
-import { MagnifyingGlass, Plus, X, ArrowDown, ArrowUp, ImageSquare } from "@phosphor-icons/react";
+import { MagnifyingGlass, Plus, X, ArrowDown, ArrowUp, ImageSquare, Download } from "@phosphor-icons/react";
 
 const STATUS_STYLES = {
   Healthy: "bg-green-500/15 text-green-400 border-green-500/30",
@@ -67,6 +67,17 @@ export default function Inventory() {
           </p>
         </div>
         <div className="flex gap-2">
+          <button
+            onClick={async () => {
+              const r = await api.get("/export/inventory", { responseType: "blob" });
+              const url = URL.createObjectURL(new Blob([r.data]));
+              const a = document.createElement("a"); a.href = url; a.download = "inventory.xlsx"; a.click();
+            }}
+            data-testid="export-inventory"
+            className="px-4 py-2.5 bg-[#1E1E1E] border border-[#27272A] hover:border-[#FFC800] text-xs uppercase tracking-wide font-semibold rounded-sm transition-colors flex items-center gap-2"
+          >
+            <Download size={14} weight="duotone" /> Export
+          </button>
           <button
             onClick={() => setShowGRN(true)}
             data-testid="receive-stock-btn"

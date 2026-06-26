@@ -1,0 +1,45 @@
+{
+  "summary": "Phase 2 testing of VOLVO Tool Crib. Backend: 24/24 existing + 19/20 new tests pass (43/44 = 97.7%). All new modules functional: SuperAdmin login, multi-tenant CRUD + scoping, assets+QR (base64 PNG data URL), calibrations with auto-next-due, audits create+submit with photo, downtime denormalization, training auto-expire, documents CRUD, in-app notifications (stock+calibration), dashboard new KPIs (assets_active, cal_overdue/due_soon, downtime_hours, audits_done, cost_per_machine), 4 Excel exports (valid XLSX, attachment headers), rate-limit lockout (5 fails -> 429) with successful-login reset. Frontend: SUPER001 login OK, dashboard renders new KPIs + cost-per-machine, bell drawer + alerts (12 badge with red severity), tenant switcher modal with 'Create New Tenant' (SuperAdmin only) visible, all 5 new nav items (assets/audits/downtime/training/documents) navigate cleanly with no console/page errors, Assets table renders 11 rows with VALID/OVERDUE/DUE SOON/NOT REQUIRED badges and Export Excel button. ONE SECURITY BUG: require_roles('SuperAdmin') allows any Administrator to pass.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/tenants & DELETE /api/tenants/{tid}", "issue": "require_roles('SuperAdmin') incorrectly grants Administrator role access. server.py line ~110: `if roles and user.role not in roles and user.role not in ('Administrator','SuperAdmin')` -- the second clause always lets Administrators through regardless of the requested role set. Result: any Administrator (not just SuperAdmin) can create or delete tenants. Test `test_create_tenant_super_admin_only` expected 403 for ADMIN001 but received 200.", "priority": "HIGH"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Assets", "issues": ["'NOT REQUIRED' badge uses light gray on light background and is hard to read vs the colored OVERDUE/VALID badges (cosmetic)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_phase2.py",
+    "/app/test_reports/pytest/pytest_phase2.xml"
+  ],
+  "action_items": [
+    "FIX require_roles logic in /app/backend/server.py (~line 110). Correct semantics: a SuperAdmin should always pass; otherwise the user.role must be in the requested roles set. Suggested: `if roles and user.get('role') not in roles and user.get('role') != 'SuperAdmin': raise 403`. Then POST/DELETE /api/tenants restricted to SuperAdmin only. Also reconsider whether Administrator should bypass require_roles('SuperAdmin') for other endpoints introduced later.",
+    "Optional: improve contrast of 'NOT REQUIRED' calibration badge on Assets table."
+  ],
+  "critical_code_review_comments": [
+    "SECURITY: require_roles in server.py:110-115 has an OR clause that always lets Administrator/SuperAdmin pass any role check. This makes role-scoping ineffective for endpoints intended SuperAdmin-only (currently only POST/DELETE /api/tenants, but the pattern is dangerous as new endpoints get added).",
+    "Rate-limit state is in-memory (_failed_attempts dict). Multi-instance deployments will not share lockouts. Acceptable for MVP; move to Redis or DB for production.",
+    "server.py has grown to ~1700+ lines (models + 8 modules + seeding + exports). Recommend splitting into routers/models packages.",
+    "QR codes are base64 PNG data URLs stored on every asset (~1-2KB each). Fine for 10s of assets but consider object storage / URL references for thousands of assets.",
+    "Audit photo_url and Document file_url are unbounded base64. Add max payload limit at FastAPI/Starlette level to prevent OOM via large uploads.",
+    "compute_alerts in /api/notifications scans all items and assets on every call. Add basic in-memory caching with TTL once data volume grows.",
+    "Tenant override via X-Tenant-Id header trusts only role==SuperAdmin -- correct. But user.role check is done per-request after JWT decode; ensure JWT cannot be tampered (signed, OK).",
+    "delete_tenant does not cascade-delete tenant data (items/assets/etc remain). Either soft-delete or cascade. Currently orphaned data is invisible due to tenant scoping but stays in DB."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_phase2.py (new)"
+  ],
+  "success_rate": {"backend": "97.7% (43/44 tests)", "frontend": "100% of tested flows (login, dashboard, bell, tenant switcher, all 5 new nav routes)"},
+  "test_credentials": "SUPER001/Super@123 (SuperAdmin), ADMIN001/Admin@123 (Administrator), EMP001..EMP005/Volvo@123",
+  "seed_data_creation": "Backend seeds 1 SuperAdmin, 1 Admin, 5 EMPs, default VOLVO tenant, 10 assets (5 cal status types), 15+ downtime events, 20+ training records on startup. Tests created and left behind: 1 TEST-AST-* asset, 1-2 TEST_ tenants (e.g. tenant-tt*), 1 TEST audit, 1 TEST_Old_Training (expired), 1 TEST calibration. New tenants seeded with empty data confirmed isolation.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Phase 2 backend test file at /app/backend/tests/test_phase2.py exercises: tenants (list/create/delete, scoping), assets (list/create+QR/detail/duplicate-400), calibrations (create+auto-next-due, 404 on bad asset), audits (create-In Progress -> submit -> matched/mismatched counts), downtimes (seeded + create with machine denorm), trainings (seeded + auto-Expired), documents (CRUD), notifications (severity/type), dashboard new KPIs + cost_per_machine, 4 Excel exports validated by openpyxl, rate-limit 5-fail -> 429 lockout + success resets attempts. Use `python -m pytest backend/tests/test_phase2.py -v -o addopts=''` (pytest.ini configures xdist with addopts that confuse --tb). The 1 failure (test_create_tenant_super_admin_only) is a real backend bug, NOT a test issue. Frontend confirmed: SUPER001 login -> dashboard -> bell-btn drawer (12 alerts) -> tenant-switcher modal -> nav to /assets|/audits|/downtime|/training|/documents all render without errors. Asset list rendered 11 rows including 1 TEST-AST-* I created during testing.",
+  "rca of the issue": "RCA for 'Administrator can create tenants' security flaw: In server.py the helper `require_roles(*roles)` is defined as `if roles and user.role not in roles AND user.role not in ('Administrator','SuperAdmin'): 403`. Because the second AND clause is always true ONLY when the user is NOT admin/super, the conjunction collapses to: 'Administrators and SuperAdmins always pass; everyone else must be in roles'. So require_roles('SuperAdmin') is functionally equivalent to require_roles('Administrator','SuperAdmin'). Reproduction: 1) login as ADMIN001, 2) POST /api/tenants with valid payload, 3) observe 200 + tenant created (expected 403). Mitigation: rewrite as `if roles and user.role != 'SuperAdmin' and user.role not in roles: raise 403`, OR drop the implicit-admin-bypass and require each endpoint to explicitly list allowed roles."
+}

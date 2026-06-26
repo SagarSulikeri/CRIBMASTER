@@ -7,6 +7,11 @@ import Dashboard from "@/pages/Dashboard";
 import Inventory from "@/pages/Inventory";
 import Transactions from "@/pages/Transactions";
 import MasterData from "@/pages/MasterData";
+import Assets from "@/pages/Assets";
+import Audits from "@/pages/Audits";
+import Downtime from "@/pages/Downtime";
+import Training from "@/pages/Training";
+import Documents from "@/pages/Documents";
 import Layout from "@/components/Layout";
 
 function Protected({ children }) {
@@ -30,7 +35,12 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<Protected><Dashboard /></Protected>} />
             <Route path="/inventory" element={<Protected><Inventory /></Protected>} />
+            <Route path="/assets" element={<Protected><Assets /></Protected>} />
+            <Route path="/audits" element={<Protected><Audits /></Protected>} />
+            <Route path="/downtime" element={<Protected><Downtime /></Protected>} />
             <Route path="/transactions" element={<Protected><Transactions /></Protected>} />
+            <Route path="/training" element={<Protected><Training /></Protected>} />
+            <Route path="/documents" element={<Protected><Documents /></Protected>} />
             <Route path="/master" element={<Protected><MasterData /></Protected>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

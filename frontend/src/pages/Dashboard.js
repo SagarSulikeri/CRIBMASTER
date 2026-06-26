@@ -146,18 +146,18 @@ export default function Dashboard() {
           testid="kpi-total-purchase"
         />
         <KpiCard
-          label="Total Issues"
-          value={k.total_issues}
-          hint="To production lines"
-          icon={ArrowsClockwise}
-          testid="kpi-total-issues"
+          label="Active Assets"
+          value={k.assets_active || 0}
+          hint="Fixtures · Slings · Machines"
+          icon={StackSimple}
+          testid="kpi-assets-active"
         />
         <KpiCard
-          label="Active SKUs"
-          value={k.total_items}
-          hint="Across all categories"
-          icon={Package}
-          testid="kpi-total-items"
+          label="Downtime (h)"
+          value={k.total_downtime_hours || 0}
+          hint="Total hours logged"
+          icon={ArrowsClockwise}
+          testid="kpi-downtime-hours"
         />
 
         <KpiCard
@@ -168,25 +168,25 @@ export default function Dashboard() {
           testid="kpi-healthy"
         />
         <KpiCard
-          label="Low Stock"
-          value={k.low_stock}
-          hint="Order soon"
-          icon={TrendUp}
-          testid="kpi-low"
-        />
-        <KpiCard
-          label="Critical Stock"
-          value={k.critical_stock}
-          hint="Below minimum"
+          label="Low / Critical"
+          value={`${k.low_stock} / ${k.critical_stock}`}
+          hint={`${k.out_of_stock} out of stock`}
           icon={Warning}
-          testid="kpi-critical"
+          testid="kpi-low-critical"
         />
         <KpiCard
-          label="Out of Stock"
-          value={k.out_of_stock}
-          hint="Immediate action"
+          label="Calibration Overdue"
+          value={k.cal_overdue || 0}
+          hint={`${k.cal_due_soon || 0} due soon`}
           icon={WarningOctagon}
-          testid="kpi-out"
+          testid="kpi-cal-overdue"
+        />
+        <KpiCard
+          label="Audits Completed"
+          value={k.audits_done || 0}
+          hint="This year"
+          icon={TrendUp}
+          testid="kpi-audits-done"
         />
       </div>
 
@@ -290,46 +290,71 @@ export default function Dashboard() {
         </ChartCard>
       </div>
 
-      {/* Top consumed items */}
-      <div className="bg-[#121212] border border-[#27272A] rounded-sm" data-testid="top-items-table">
-        <div className="px-5 py-4 border-b border-[#27272A] flex items-baseline justify-between">
-          <h3 className="text-sm font-bold uppercase tracking-wider" style={{ fontFamily: "Barlow, sans-serif" }}>
-            Top 10 Consumed Items
-          </h3>
-          <p className="text-xs text-zinc-500 font-mono">By issue value</p>
+      {/* Top consumed items + Cost per Machine */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        <div className="bg-[#121212] border border-[#27272A] rounded-sm" data-testid="top-items-table">
+          <div className="px-5 py-4 border-b border-[#27272A] flex items-baseline justify-between">
+            <h3 className="text-sm font-bold uppercase tracking-wider" style={{ fontFamily: "Barlow, sans-serif" }}>
+              Top 10 Consumed Items
+            </h3>
+            <p className="text-xs text-zinc-500 font-mono">By issue value</p>
+          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-[#1E1E1E] text-zinc-400">
+                <th className="text-left px-5 py-2 text-[10px] font-mono uppercase tracking-wider">#</th>
+                <th className="text-left px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Item</th>
+                <th className="text-right px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Qty</th>
+                <th className="text-right px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Value (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.top_items.map((it, i) => (
+                <tr key={it.item_name} className={`${i % 2 === 0 ? "bg-[#0A0A0A]" : "bg-[#121212]"} border-t border-[#27272A]`}>
+                  <td className="px-5 py-2.5 font-mono text-zinc-500">{String(i + 1).padStart(2, "0")}</td>
+                  <td className="px-5 py-2.5">{it.item_name}</td>
+                  <td className="px-5 py-2.5 text-right tabular-nums">{it.qty}</td>
+                  <td className="px-5 py-2.5 text-right tabular-nums text-[#FFC800] font-semibold">{fmtINR(it.value)}</td>
+                </tr>
+              ))}
+              {data.top_items.length === 0 && (
+                <tr><td colSpan={4} className="px-5 py-8 text-center text-zinc-500 text-sm">No issues recorded yet</td></tr>
+              )}
+            </tbody>
+          </table>
         </div>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-[#1E1E1E] text-zinc-400">
-              <th className="text-left px-5 py-2 text-[10px] font-mono uppercase tracking-wider">#</th>
-              <th className="text-left px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Item</th>
-              <th className="text-right px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Qty Issued</th>
-              <th className="text-right px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Value (₹)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.top_items.map((it, i) => (
-              <tr
-                key={it.item_name}
-                className={`${i % 2 === 0 ? "bg-[#0A0A0A]" : "bg-[#121212]"} border-t border-[#27272A]`}
-              >
-                <td className="px-5 py-2.5 font-mono text-zinc-500">{String(i + 1).padStart(2, "0")}</td>
-                <td className="px-5 py-2.5">{it.item_name}</td>
-                <td className="px-5 py-2.5 text-right tabular-nums">{it.qty}</td>
-                <td className="px-5 py-2.5 text-right tabular-nums text-[#FFC800] font-semibold">
-                  {fmtINR(it.value)}
-                </td>
+
+        <div className="bg-[#121212] border border-[#27272A] rounded-sm" data-testid="cost-per-machine">
+          <div className="px-5 py-4 border-b border-[#27272A] flex items-baseline justify-between">
+            <h3 className="text-sm font-bold uppercase tracking-wider" style={{ fontFamily: "Barlow, sans-serif" }}>
+              Cost per Machine Line
+            </h3>
+            <p className="text-xs text-zinc-500 font-mono">Consumable + Downtime</p>
+          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-[#1E1E1E] text-zinc-400">
+                <th className="text-left px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Line</th>
+                <th className="text-right px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Consumables</th>
+                <th className="text-right px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Downtime</th>
+                <th className="text-right px-5 py-2 text-[10px] font-mono uppercase tracking-wider">Total Cost</th>
               </tr>
-            ))}
-            {data.top_items.length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-zinc-500 text-sm">
-                  No issues recorded yet
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(data.cost_per_machine || []).map((c, i) => (
+                <tr key={c.line} className={`${i % 2 === 0 ? "bg-[#0A0A0A]" : "bg-[#121212]"} border-t border-[#27272A]`}>
+                  <td className="px-5 py-2.5 font-semibold font-mono">{c.line}</td>
+                  <td className="px-5 py-2.5 text-right tabular-nums">₹{fmtINR(c.consumable_cost)}</td>
+                  <td className="px-5 py-2.5 text-right tabular-nums">₹{fmtINR(c.downtime_cost)}</td>
+                  <td className="px-5 py-2.5 text-right tabular-nums text-[#FFC800] font-semibold">₹{fmtINR(c.total_cost)}</td>
+                </tr>
+              ))}
+              {(data.cost_per_machine || []).length === 0 && (
+                <tr><td colSpan={4} className="px-5 py-8 text-center text-zinc-500 text-sm">No data</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

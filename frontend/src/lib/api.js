@@ -12,6 +12,8 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("volvo_token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  const tenantOverride = localStorage.getItem("volvo_tenant_override");
+  if (tenantOverride) config.headers["X-Tenant-Id"] = tenantOverride;
   return config;
 });
 

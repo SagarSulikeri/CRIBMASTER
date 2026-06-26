@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "@/lib/api";
-import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, Download } from "@phosphor-icons/react";
 
 const fmtINR = (n) => new Intl.NumberFormat("en-IN").format(n || 0);
 
@@ -16,12 +16,26 @@ export default function Transactions() {
 
   return (
     <div className="p-8" data-testid="transactions-page">
-      <div className="mb-6 pb-6 border-b border-[#27272A]">
-        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#FFC800] mb-2">Operations Log</p>
-        <h1 className="text-4xl font-bold uppercase tracking-tight" style={{ fontFamily: "Barlow, sans-serif" }}>
-          Transactions
-        </h1>
-        <p className="text-sm text-zinc-400 mt-2">Goods receipts and stock issues · Full audit trail</p>
+      <div className="mb-6 pb-6 border-b border-[#27272A] flex items-end justify-between">
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#FFC800] mb-2">Operations Log</p>
+          <h1 className="text-4xl font-bold uppercase tracking-tight" style={{ fontFamily: "Barlow, sans-serif" }}>
+            Transactions
+          </h1>
+          <p className="text-sm text-zinc-400 mt-2">Goods receipts and stock issues · Full audit trail</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={async () => {
+            const r = await api.get("/export/purchases", { responseType: "blob" });
+            const url = URL.createObjectURL(new Blob([r.data]));
+            const a = document.createElement("a"); a.href = url; a.download = "purchases.xlsx"; a.click();
+          }} className="vlv-btn-secondary flex items-center gap-2" data-testid="export-purchases"><Download size={14} weight="duotone" /> Purchases</button>
+          <button onClick={async () => {
+            const r = await api.get("/export/issues", { responseType: "blob" });
+            const url = URL.createObjectURL(new Blob([r.data]));
+            const a = document.createElement("a"); a.href = url; a.download = "issues.xlsx"; a.click();
+          }} className="vlv-btn-secondary flex items-center gap-2" data-testid="export-issues"><Download size={14} weight="duotone" /> Issues</button>
+        </div>
       </div>
 
       <div className="flex gap-2 border-b border-[#27272A] mb-6">
