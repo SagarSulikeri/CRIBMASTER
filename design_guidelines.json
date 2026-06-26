@@ -1,0 +1,122 @@
+{
+  "theme_and_archetype": {
+    "domain": "Industrial, Manufacturing, ERP-lite",
+    "theme": "dark",
+    "archetype": "Archetype 4 (Swiss & High-Contrast) adapted for Industrial",
+    "emotional_tone": "Premium-industrial, confident, engineering-grade, serious tool",
+    "design_principles": [
+      "Clarity over decoration: data density is critical.",
+      "High contrast: bright yellow against deep charcoal black.",
+      "Sharp, technical geometry: thin borders, minimal corner radius (2px-4px)."
+    ]
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Barlow",
+      "body": "IBM Plex Sans",
+      "mono": "IBM Plex Mono"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-bold tracking-tight uppercase",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight uppercase",
+      "h3": "text-xl sm:text-2xl font-medium tracking-tight",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-sm sm:text-base leading-relaxed",
+      "small_labels": "text-xs font-mono uppercase tracking-[0.1em]"
+    }
+  },
+  "color_palette": {
+    "background": {
+      "main": "#0A0A0A",
+      "surface_1": "#121212",
+      "surface_2": "#1E1E1E",
+      "glass": "bg-black/60 backdrop-blur-xl"
+    },
+    "brand": {
+      "primary": "#FFC800",
+      "primary_hover": "#E6B400",
+      "accent": "#FFC800"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#A1A1AA",
+      "muted": "#71717A",
+      "inverse": "#000000"
+    },
+    "border": {
+      "default": "#27272A",
+      "focus": "#FFC800"
+    },
+    "status": {
+      "healthy": "#22C55E",
+      "low": "#FFC800",
+      "critical": "#EF4444",
+      "out": "#52525B"
+    }
+  },
+  "spacing_and_layout": {
+    "scale": "Generous for layout (p-6 to p-8), tight for data grids (px-3 py-1.5).",
+    "dashboard_grid": "Grid-cols-1 md:grid-cols-4 gap-4 or gap-6. KPI cards take 1 column. Charts take 2 or 3 columns.",
+    "corners": "rounded-sm (2px) or rounded (4px). Avoid heavy rounding to keep the industrial feel."
+  },
+  "components": {
+    "kpi_cards": {
+      "style": "Solid background (#121212), 1px subtle border (#27272A), sharp edges. Optional 2px top border in primary yellow (#FFC800). No heavy drop shadows.",
+      "layout": "Flex column, label in small mono uppercase, value in large bold heading, trend indicator in semantic color."
+    },
+    "data_tables": {
+      "style": "Excel-like dense grid. Sticky headers with #1E1E1E bg. Rows alternate #0A0A0A and #121212 (zebra stripes). Borders between all cells (1px solid #27272A).",
+      "typography": "Body text at text-sm, monospaced numbers for quantities and costs.",
+      "status_badges": "Small pills (px-2 py-0.5) with text-xs font-medium. Backgrounds: green/yellow/red/grey at 20% opacity with solid text."
+    },
+    "buttons": {
+      "primary": "bg-[#FFC800] text-black hover:bg-[#E6B400] font-bold uppercase tracking-wide rounded-sm transition-colors",
+      "secondary": "bg-[#1E1E1E] text-white border border-[#27272A] hover:border-[#FFC800] rounded-sm transition-colors"
+    },
+    "forms": {
+      "style": "Inputs have #121212 bg, 1px #27272A border. Focus state replaces border with #FFC800. No heavy glows."
+    },
+    "sidebar": {
+      "style": "Fixed left, width 240px or 64px collapsed. bg-[#121212] border-r border-[#27272A]. Active links have #FFC800 left border."
+    }
+  },
+  "motion_and_interactions": {
+    "hover": "Subtle background shifts, border color changes to yellow. No bouncy scaling.",
+    "transitions": "Fast and snappy. transition-colors duration-150 ease-in-out."
+  },
+  "icons_and_assets": {
+    "library": "@phosphor-icons/react",
+    "installation": "yarn add @phosphor-icons/react",
+    "style": "Duotone or Regular weight, sharp and legible."
+  },
+  "testing_attributes": {
+    "instructions": "All interactive elements (buttons, inputs, links, tabs) MUST include a 'data-testid' attribute using kebab-case role-based naming (e.g., data-testid='submit-grn-button', data-testid='inventory-table-row')."
+  },
+  "media_urls": {
+    "hero_excavator": {
+      "url": "https://images.unsplash.com/photo-1630288214173-a119cf823388?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwxfHx2b2x2byUyMGV4Y2F2YXRvcnxlbnwwfHx8fDE3ODI1MTM0NTd8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Volvo Excavator for Dashboard Hero/Login background"
+    },
+    "industrial_tools": {
+      "url": "https://images.pexels.com/photos/46240/drill-milling-milling-machine-cutting-tools-46240.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Precision drill bits for Item Details placeholder"
+    },
+    "safety_equipment": {
+      "url": "https://images.unsplash.com/photo-1552879890-3a06dd3a06c2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODR8MHwxfHNlYXJjaHwzfHxzYWZldHklMjBlcXVpcG1lbnQlMjBtYW51ZmFjdHVyaW5nfGVufDB8fHx8MTc4MjUxMzQ1N3ww&ixlib=rb-4.1.0&q=85",
+      "description": "Safety hard hats for Item Details placeholder"
+    },
+    "wrenches": {
+      "url": "https://images.unsplash.com/photo-1613206485381-b028e578e791?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwxfHxpbmR1c3RyaWFsJTIwdG9vbHN8ZW58MHx8fHwxNzgyNTEzNDU3fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Wrenches tools placeholder"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Ensure the application strictly follows the industrial dark theme with Volvo Yellow (#FFC800) accents.",
+    "Use pure HTML/Tailwind for structural layouts to achieve the dense, technical grid feel.",
+    "Customize Shadcn components (tables, inputs, dialogs) by overriding default rounded corners to `rounded-sm` and adjusting borders/backgrounds to match the dark color palette.",
+    "Implement the Dashboard with dense KPI cards and Recharts-based data visualization (use #FFC800 and other high-contrast colors for charts).",
+    "Build the Inventory Grid to feel like an Excel spreadsheet: dense padding, sticky headers, 1px borders on all sides of cells, and semantic status pills.",
+    "Always apply `data-testid` to interactive elements.",
+    "Note: The frontend uses .js files, NOT .tsx. Generate plain JavaScript code for React components."
+  ]
+}
