@@ -10,12 +10,14 @@ import {
 const navItems = [
   { to: "/", label: "Dashboard", icon: ChartBar, testid: "nav-dashboard" },
   { to: "/inventory", label: "Inventory", icon: Package, testid: "nav-inventory" },
-  { to: "/assets", label: "Assets", icon: Toolbox, testid: "nav-assets" },
-  { to: "/audits", label: "Audits", icon: ClipboardText, testid: "nav-audits" },
-  { to: "/downtime", label: "Downtime", icon: Engine, testid: "nav-downtime" },
+  { to: "/assets", label: "Asset Management", icon: Toolbox, testid: "nav-assets" },
+  { to: "/calibration", label: "Tool Calibration", icon: Wrench, testid: "nav-calibration" },
+  { to: "/tool-summary", label: "Tool Summary", icon: GraduationCap, testid: "nav-tool-summary" },
+  { to: "/audits", label: "Monthly Audit", icon: ClipboardText, testid: "nav-audits" },
+  { to: "/production", label: "Production", icon: Engine, testid: "nav-production" },
   { to: "/transactions", label: "Transactions", icon: ArrowsClockwise, testid: "nav-transactions" },
-  { to: "/training", label: "Training", icon: GraduationCap, testid: "nav-training" },
-  { to: "/documents", label: "Documents", icon: File, testid: "nav-documents" },
+  { to: "/scrap", label: "Scrap Register", icon: File, testid: "nav-scrap" },
+  { to: "/reports", label: "Reports", icon: ChartBar, testid: "nav-reports" },
   { to: "/master", label: "Master Data", icon: Database, testid: "nav-master" },
 ];
 

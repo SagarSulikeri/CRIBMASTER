@@ -246,9 +246,9 @@ function DetailsPanel({ item, onClose }) {
         </div>
 
         <div className="p-6 space-y-6">
-          <div className="aspect-video bg-[#121212] border border-[#27272A] rounded-sm flex items-center justify-center">
+          <div className="aspect-video bg-[#121212] border border-[#27272A] rounded-sm flex items-center justify-center overflow-hidden">
             {item.image_url ? (
-              <img src={item.image_url} alt={item.item_name} className="object-cover w-full h-full" />
+              <img src={item.image_url} alt={item.item_name} className="object-cover w-full h-full" data-testid="item-detail-image" />
             ) : (
               <ImageSquare size={48} weight="duotone" className="text-zinc-700" />
             )}
@@ -360,6 +360,13 @@ function AddItemModal({ onClose, onSaved }) {
   });
   const [err, setErr] = useState("");
 
+  const onFile = (file) => {
+    if (file.size > 3 * 1024 * 1024) { setErr("Image too large (max 3MB)"); return; }
+    const reader = new FileReader();
+    reader.onload = () => setForm((f) => ({ ...f, image_url: reader.result }));
+    reader.readAsDataURL(file);
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     try {
@@ -395,6 +402,12 @@ function AddItemModal({ onClose, onSaved }) {
         </Field>
         <Field label="Description">
           <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="vlv-input" data-testid="form-description" />
+        </Field>
+        <Field label="Product Image (max 3MB)">
+          <div className="flex items-center gap-3">
+            {form.image_url && <img src={form.image_url} alt="" className="w-16 h-16 object-cover rounded-sm border border-[#27272A]" data-testid="item-image-preview" />}
+            <input type="file" accept="image/*" onChange={(e) => e.target.files[0] && onFile(e.target.files[0])} className="vlv-input flex-1" data-testid="item-image-input" />
+          </div>
         </Field>
         <div className="grid grid-cols-4 gap-3">
           <Field label="Unit"><input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="vlv-input" /></Field>
